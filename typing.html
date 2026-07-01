@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>タイピング練習 ⌨️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', 'Hiragino Maru Gothic Pro', 'Yu Gothic', sans-serif;
+    background: linear-gradient(135deg, #fbc2eb, #a6c1ee);
+    min-height: 100vh;
+    padding: 20px;
+  }
+  .header { text-align: center; margin-bottom: 20px; }
+  h1 { font-size: 2rem; color: #fff; text-shadow: 2px 2px 0 #F06595; }
+  .back { display: inline-block; margin-bottom: 10px; color: #F06595; text-decoration: none; font-size: 1rem; font-weight: bold; }
+
+  /* START SCREEN */
+  #start-screen {
+    max-width: 460px;
+    margin: 0 auto;
+    text-align: center;
+  }
+  .mode-title { font-size: 1.2rem; color: #fff; margin-bottom: 14px; font-weight: bold; }
+  .mode-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .mode-card {
+    background: #fff;
+    border-radius: 20px;
+    padding: 20px 12px;
+    cursor: pointer;
+    border: 4px solid transparent;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.10);
+    transition: all 0.2s;
+    text-align: center;
+  }
+  .mode-card:hover { transform: translateY(-4px); }
+  .mode-card.selected { border-color: #F06595; background: #fff0f6; }
+  .mode-card .mode-emoji { font-size: 2.2rem; display: block; margin-bottom: 6px; }
+  .mode-card .mode-name { font-size: 1rem; font-weight: bold; color: #333; margin-bottom: 4px; }
+  .mode-card .mode-desc { font-size: 0.8rem; color: #888; }
+  .start-btn {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, #F06595, #e91e8c);
+    color: #fff;
+    border: none;
+    border-radius: 50px;
+    font-size: 1.2rem;
+    font-weight: bold;
+    cursor: pointer;
+    box-shadow: 0 4px 16px rgba(240,101,149,0.4);
+    transition: transform 0.15s;
+  }
+  .start-btn:hover { transform: scale(1.03); }
+
+  /* GAME SCREEN */
+  #game-screen { display: none; max-width: 500px; margin: 0 auto; }
+
+  .hud {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 16px;
+    padding: 10px 18px;
+  }
+  .hud-item { text-align: center; }
+  .hud-val { font-size: 1.5rem; font-weight: bold; color: #F06595; }
+  .hud-label { font-size: 0.75rem; color: #888; }
+
+  .timer-bar-wrap {
+    background: rgba(255,255,255,0.5);
+    border-radius: 10px;
+    height: 10px;
+    overflow: hidden;
+    margin-bottom: 20px;
+  }
+  .timer-bar {
+    height: 100%;
+    background: linear-gradient(90deg, #69DB7C, #FFA94D, #e74c3c);
+    border-radius: 10px;
+    transition: width 0.1s linear;
+  }
+
+  .word-display {
+    background: #fff;
+    border-radius: 24px;
+    padding: 28px 20px;
+    text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.12);
+    margin-bottom: 20px;
+  }
+  .word-emoji { font-size: 4rem; margin-bottom: 10px; }
+  .word-target {
+    font-size: 2rem;
+    font-weight: bold;
+    color: #2c3e50;
+    letter-spacing: 4px;
+    margin-bottom: 6px;
+    font-family: 'Courier New', monospace;
+  }
+  .word-target .typed { color: #2ecc71; }
+  .word-target .remaining { color: #ccc; }
+  .word-target .wrong-char { color: #e74c3c; }
+  .word-jp { font-size: 1rem; color: #888; }
+
+  .input-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .type-input {
+    flex: 1;
+    padding: 14px 18px;
+    border: 3px solid #e0e0e0;
+    border-radius: 16px;
+    font-size: 1.3rem;
+    outline: none;
+    text-transform: lowercase;
+    transition: border-color 0.15s;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 3px;
+  }
+  .type-input:focus { border-color: #F06595; }
+  .type-input.correct { border-color: #2ecc71; background: #d3f9d8; }
+  .type-input.error   { border-color: #e74c3c; background: #ffe3e3; animation: shake 0.3s; }
+  @keyframes shake {
+    0%,100%{transform:translateX(0)}
+    25%{transform:translateX(-5px)}
+    75%{transform:translateX(5px)}
+  }
+  .skip-btn {
+    padding: 14px 16px;
+    background: #dee2e6;
+    border: none;
+    border-radius: 16px;
+    color: #555;
+    font-size: 0.85rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .skip-btn:hover { background: #ced4da; }
+
+  .feedback { text-align: center; font-size: 1.2rem; font-weight: bold; min-height: 32px; margin-bottom: 12px; }
+  .feedback.ok { color: #2ecc71; }
+  .feedback.ng { color: #e74c3c; }
+
+  /* RESULT SCREEN */
+  #result-screen {
+    display: none;
+    max-width: 460px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 24px;
+    padding: 36px 28px;
+    text-align: center;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+  }
+  .result-emoji { font-size: 3.5rem; }
+  .result-title { font-size: 1.8rem; font-weight: bold; color: #F06595; margin: 10px 0 20px; }
+  .result-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .stat-box {
+    background: #fff0f6;
+    border-radius: 16px;
+    padding: 14px;
+    border: 2px solid #ffa8c9;
+  }
+  .stat-val { font-size: 1.8rem; font-weight: bold; color: #F06595; }
+  .stat-label { font-size: 0.8rem; color: #888; }
+  .result-btns { display: flex; gap: 12px; }
+  .btn-retry, .btn-menu {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 50px;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.15s;
+  }
+  .btn-retry { background: #F06595; color: #fff; }
+  .btn-menu  { background: #dee2e6; color: #555; }
+  .btn-retry:hover, .btn-menu:hover { transform: scale(1.03); }
+</style>
+</head>
+<body>
+<div class="header">
+  <a href="index.html" class="back">← もどる</a>
+  <h1>⌨️ タイピング練習</h1>
+</div>
+
+<!-- START SCREEN -->
+<div id="start-screen">
+  <div class="mode-title">モードをえらんでね</div>
+  <div class="mode-cards">
+    <div class="mode-card selected" data-mode="easy">
+      <span class="mode-emoji">🌱</span>
+      <div class="mode-name">かんたん</div>
+      <div class="mode-desc">3〜4もじ・60びょう</div>
+    </div>
+    <div class="mode-card" data-mode="normal">
+      <span class="mode-emoji">🌟</span>
+      <div class="mode-name">ふつう</div>
+      <div class="mode-desc">4〜6もじ・60びょう</div>
+    </div>
+    <div class="mode-card" data-mode="hard">
+      <span class="mode-emoji">🔥</span>
+      <div class="mode-name">むずかしい</div>
+      <div class="mode-desc">6+もじ・45びょう</div>
+    </div>
+    <div class="mode-card" data-mode="speed">
+      <span class="mode-emoji">⚡</span>
+      <div class="mode-name">スピード</div>
+      <div class="mode-desc">何もじでも・30びょう</div>
+    </div>
+  </div>
+  <button class="start-btn" id="start-btn">スタート！ 🚀</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div id="game-screen">
+  <div class="hud">
+    <div class="hud-item">
+      <div class="hud-val" id="hud-score">0</div>
+      <div class="hud-label">スコア</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-val" id="hud-combo">0</div>
+      <div class="hud-label">コンボ🔥</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-val" id="hud-time">60</div>
+      <div class="hud-label">のこりびょう</div>
+    </div>
+    <div class="hud-item">
+      <div class="hud-val" id="hud-correct">0</div>
+      <div class="hud-label">せいかい</div>
+    </div>
+  </div>
+  <div class="timer-bar-wrap">
+    <div class="timer-bar" id="timer-bar" style="width:100%"></div>
+  </div>
+  <div class="word-display">
+    <div class="word-emoji" id="word-emoji">🐶</div>
+    <div class="word-target" id="word-target"></div>
+    <div class="word-jp" id="word-jp"></div>
+  </div>
+  <div class="input-row">
+    <input type="text" class="type-input" id="type-input" placeholder="ここにタイプ..." autocomplete="off" autocorrect="off" spellcheck="false">
+    <button class="skip-btn" id="skip-btn">スキップ<br>⏭</button>
+  </div>
+  <div class="feedback" id="feedback"></div>
+</div>
+
+<!-- RESULT SCREEN -->
+<div id="result-screen">
+  <div class="result-emoji" id="result-emoji">🌟</div>
+  <div class="result-title">タイム アップ！</div>
+  <div class="result-stats">
+    <div class="stat-box">
+      <div class="stat-val" id="res-score">0</div>
+      <div class="stat-label">スコア</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="res-correct">0</div>
+      <div class="stat-label">せいかいすう</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="res-wpm">0</div>
+      <div class="stat-label">WPM（分速）</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val" id="res-combo">0</div>
+      <div class="stat-label">さいこうコンボ</div>
+    </div>
+  </div>
+  <div class="result-btns">
+    <button class="btn-retry" id="btn-retry">もういちど 🔄</button>
+    <button class="btn-menu"  id="btn-menu">もどる 🏠</button>
+  </div>
+</div>
+
+<script>
+const WORD_POOLS = {
+  easy: [
+    {e:'🐶',w:'dog',j:'いぬ'},{e:'🐱',w:'cat',j:'ねこ'},{e:'🔴',w:'red',j:'あか'},
+    {e:'🚗',w:'car',j:'くるま'},{e:'🐷',w:'pig',j:'ぶた'},{e:'☀️',w:'sun',j:'たいよう'},
+    {e:'🌙',w:'moon',j:'つき'},{e:'⭐',w:'star',j:'ほし'},{e:'🐄',w:'cow',j:'うし'},
+    {e:'🦊',w:'fox',j:'きつね'},{e:'🥚',w:'egg',j:'たまご'},{e:'🐝',w:'bee',j:'はち'},
+  ],
+  normal: [
+    {e:'🐰',w:'rabbit',j:'うさぎ'},{e:'🍎',w:'apple',j:'りんご'},{e:'🍌',w:'banana',j:'バナナ'},
+    {e:'🟡',w:'yellow',j:'きいろ'},{e:'🌸',w:'flower',j:'はな'},{e:'🚌',w:'bus',j:'バス'},
+    {e:'🐻',w:'bear',j:'くま'},{e:'🍊',w:'orange',j:'オレンジ'},{e:'🐸',w:'frog',j:'かえる'},
+    {e:'✈️',w:'plane',j:'ひこうき'},{e:'🌈',w:'rainbow',j:'にじ'},{e:'🐬',w:'dolphin',j:'いるか'},
+    {e:'🦁',w:'lion',j:'ライオン'},{e:'🐯',w:'tiger',j:'とら'},{e:'🌻',w:'sunflower',j:'ひまわり'},
+  ],
+  hard: [
+    {e:'🦋',w:'butterfly',j:'ちょうちょ'},{e:'🍓',w:'strawberry',j:'いちご'},
+    {e:'🌻',w:'sunflower',j:'ひまわり'},{e:'🐙',w:'octopus',j:'たこ'},
+    {e:'🦉',w:'owl',j:'ふくろう'},{e:'🥦',w:'broccoli',j:'ブロッコリー'},
+    {e:'🎃',w:'pumpkin',j:'かぼちゃ'},{e:'🐧',w:'penguin',j:'ペンギン'},
+    {e:'🦈',w:'shark',j:'さめ'},{e:'🚀',w:'rocket',j:'ロケット'},
+    {e:'🌍',w:'elephant',j:'ぞう'},{e:'🦒',w:'giraffe',j:'きりん'},
+  ],
+  speed: [
+    {e:'🐶',w:'dog',j:'いぬ'},{e:'🐱',w:'cat',j:'ねこ'},{e:'🔴',w:'red',j:'あか'},
+    {e:'🐰',w:'rabbit',j:'うさぎ'},{e:'🍎',w:'apple',j:'りんご'},{e:'🍌',w:'banana',j:'バナナ'},
+    {e:'🦋',w:'butterfly',j:'ちょうちょ'},{e:'🍓',w:'strawberry',j:'いちご'},
+    {e:'🦁',w:'lion',j:'ライオン'},{e:'🐯',w:'tiger',j:'とら'},{e:'🐧',w:'penguin',j:'ペンギン'},
+    {e:'🌈',w:'rainbow',j:'にじ'},{e:'🎃',w:'pumpkin',j:'かぼちゃ'},{e:'🦒',w:'giraffe',j:'きりん'},
+  ]
+};
+
+const TIME_LIMITS = { easy: 60, normal: 60, hard: 45, speed: 30 };
+
+let selectedMode = 'easy';
+let pool = [];
+let currentWord = null;
+let score = 0;
+let combo = 0;
+let maxCombo = 0;
+let correct = 0;
+let timeLeft = 60;
+let timerId = null;
+let gameRunning = false;
+let startTime = null;
+
+function shuffle(arr) { return [...arr].sort(() => Math.random() - 0.5); }
+
+document.querySelectorAll('.mode-card').forEach(c => {
+  c.addEventListener('click', () => {
+    document.querySelectorAll('.mode-card').forEach(x => x.classList.remove('selected'));
+    c.classList.add('selected');
+    selectedMode = c.dataset.mode;
+  });
+});
+
+document.getElementById('start-btn').addEventListener('click', startGame);
+
+function startGame() {
+  pool = shuffle([...WORD_POOLS[selectedMode]]);
+  score = 0; combo = 0; maxCombo = 0; correct = 0;
+  timeLeft = TIME_LIMITS[selectedMode];
+  gameRunning = true;
+  startTime = Date.now();
+
+  document.getElementById('start-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('game-screen').style.display = 'block';
+  document.getElementById('type-input').value = '';
+  document.getElementById('type-input').focus();
+
+  updateHUD();
+  nextWord();
+  runTimer();
+}
+
+function runTimer() {
+  clearInterval(timerId);
+  timerId = setInterval(() => {
+    timeLeft--;
+    document.getElementById('hud-time').textContent = timeLeft;
+    document.getElementById('timer-bar').style.width = (timeLeft / TIME_LIMITS[selectedMode] * 100) + '%';
+    if (timeLeft <= 0) { clearInterval(timerId); endGame(); }
+  }, 1000);
+}
+
+function nextWord() {
+  if (pool.length === 0) pool = shuffle([...WORD_POOLS[selectedMode]]);
+  currentWord = pool.pop();
+  document.getElementById('word-emoji').textContent = currentWord.e;
+  document.getElementById('word-jp').textContent = currentWord.j;
+  renderTarget('');
+  document.getElementById('type-input').value = '';
+  document.getElementById('type-input').className = 'type-input';
+  document.getElementById('feedback').textContent = '';
+  document.getElementById('feedback').className = 'feedback';
+  speak(currentWord.w);
+}
+
+function renderTarget(typed) {
+  const word = currentWord.w;
+  let html = '';
+  for (let i = 0; i < word.length; i++) {
+    if (i < typed.length) {
+      const cls = typed[i].toLowerCase() === word[i] ? 'typed' : 'wrong-char';
+      html += `<span class="${cls}">${word[i]}</span>`;
+    } else {
+      html += `<span class="remaining">${word[i]}</span>`;
+    }
+  }
+  document.getElementById('word-target').innerHTML = html;
+}
+
+document.getElementById('type-input').addEventListener('input', (e) => {
+  if (!gameRunning || !currentWord) return;
+  const val = e.target.value.toLowerCase();
+  const word = currentWord.w.toLowerCase();
+  renderTarget(val);
+
+  if (val === word) {
+    score += word.length * 10 * (1 + combo * 0.1);
+    score = Math.round(score);
+    combo++;
+    maxCombo = Math.max(maxCombo, combo);
+    correct++;
+    document.getElementById('type-input').className = 'type-input correct';
+    document.getElementById('feedback').textContent = combo > 2 ? `🔥 ${combo}れんぞく！ +${word.length * 10}` : `✨ せいかい！ +${word.length * 10}`;
+    document.getElementById('feedback').className = 'feedback ok';
+    updateHUD();
+    setTimeout(nextWord, 300);
+  } else if (!word.startsWith(val)) {
+    document.getElementById('type-input').className = 'type-input error';
+    combo = 0;
+    updateHUD();
+    setTimeout(() => {
+      if (document.getElementById('type-input').className.includes('error'))
+        document.getElementById('type-input').className = 'type-input';
+    }, 300);
+  } else {
+    document.getElementById('type-input').className = 'type-input';
+  }
+});
+
+document.getElementById('skip-btn').addEventListener('click', () => {
+  if (!gameRunning) return;
+  combo = 0;
+  updateHUD();
+  nextWord();
+});
+
+function updateHUD() {
+  document.getElementById('hud-score').textContent = score;
+  document.getElementById('hud-combo').textContent = combo;
+  document.getElementById('hud-correct').textContent = correct;
+}
+
+function endGame() {
+  gameRunning = false;
+  const elapsed = (Date.now() - startTime) / 60000;
+  const wpm = Math.round(correct / elapsed);
+  let emoji = score >= 500 ? '🏆' : score >= 200 ? '🌟' : '😊';
+
+  document.getElementById('game-screen').style.display = 'none';
+  document.getElementById('result-screen').style.display = 'block';
+  document.getElementById('result-emoji').textContent = emoji;
+  document.getElementById('res-score').textContent = score;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wpm').textContent = wpm;
+  document.getElementById('res-combo').textContent = maxCombo;
+}
+
+document.getElementById('btn-retry').addEventListener('click', startGame);
+document.getElementById('btn-menu').addEventListener('click', () => {
+  document.getElementById('result-screen').style.display = 'none';
+  document.getElementById('start-screen').style.display = 'block';
+});
+
+function speak(word) {
+  if (!window.speechSynthesis) return;
+  const u = new SpeechSynthesisUtterance(word);
+  u.lang = 'en-US'; u.rate = 0.85;
+  speechSynthesis.cancel();
+  speechSynthesis.speak(u);
+}
+
+// キーボードショートカット
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && gameRunning) {
+    clearInterval(timerId);
+    endGame();
+  }
+});
+</script>
+</body>
+</html>
